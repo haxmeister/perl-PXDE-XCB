@@ -3,11 +3,17 @@ set -eu
 # These installs run only inside disposable CI containers, never on user hosts.
 case "$FAMILY" in
   debian) apt-get update; apt-get install -y --no-install-recommends build-essential perl libxcb1 ca-certificates ;;
-  fedora) microdnf install -y gcc make perl-core perl-devel libxcb tar gzip findutils diffutils binutils ;;
+  fedora) microdnf install -y --setopt=install_weak_deps=0 gcc make perl-core perl-devel libxcb tar gzip findutils diffutils binutils ;;
   arch) pacman -Syu --noconfirm --needed gcc make perl libxcb tar gzip findutils binutils ;;
   alpine) apk add --no-cache build-base perl perl-dev libxcb tar gzip binutils ;;
   *) exit 2 ;;
 esac
+# Arch bundles headers and the linker symlink in its runtime package. Remove
+# only these development files in this disposable container, then verify.
+if test "$FAMILY" = arch; then
+    rm -rf /usr/include/xcb /usr/share/xcb
+    rm -f /usr/lib/libxcb.so /usr/lib/pkgconfig/xcb*.pc
+fi
 sh maint/check-runtime-only.sh
 sh maint/test-dist.sh
 # Functional tools are added only after the runtime-only archive build passed.

@@ -35,7 +35,9 @@ WriteMakefile(
     AUTHOR => 'Joshua S. Day', LICENSE => 'mit', MIN_PERL_VERSION => '5.020',
     CONFIGURE_REQUIRES => { 'ExtUtils::MakeMaker' => '6.64', 'ExtUtils::CBuilder' => 0 },
     TEST_REQUIRES => { 'Test::More' => '0.98' },
-    INC => '-Ivendor', LIBS => ['-l:libxcb.so.1'],
+    INC => '-Ivendor',
+    # Older MakeMaker Liblist drops -l:filename. Keep the verified flag intact.
+    LIBS => [''], dynamic_lib => { OTHERLDFLAGS => '-l:libxcb.so.1' },
     META_MERGE => { 'meta-spec' => { version => 2 }, resources => {
         repository => { type => 'git', url => 'https://github.com/haxmeister/perl-PXDE-XCB.git',
           web => 'https://github.com/haxmeister/perl-PXDE-XCB' },

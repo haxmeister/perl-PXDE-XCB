@@ -55,3 +55,25 @@ CI is configured for runtime-only Debian 12/13, Ubuntu 22.04/24.04, Fedora,
 Arch and Alpine, plus Debian ARM64; each then adds Xvfb and tests the archive
 again. Separate jobs cover Perl 5.20/5.40, with and without ithreads, and
 Valgrind. Configuration is not a claim that those jobs have passed.
+
+## Expanded API local results
+
+115 assertions pass with Xvfb over TCP. The archive passes the same suite,
+private installation, and runtime dependency check. The isolated tool-absence
+build also passes. Events include an independent C fixture for mapping,
+configuration, focus, exposure and unsupported synthetic-event delivery.
+
+Valgrind: 1,000 connection cycles, 1,000 property/event/error cycles, 70,000
+asynchronous replies with reverse collection and one retained old cookie
+across the 16-bit wire-sequence boundary. Zero errors and zero definitely,
+indirectly or possibly lost bytes; no suppressions. 25,021 reachable bytes
+remain in interpreter/library process state. This is separate from the
+explicitly documented inherited-connection allocation in fork children.
+
+The first CI checkpoint passed six runtime-only image/architecture jobs,
+Perl 5.40 with and without threads, and Valgrind. It caught older MakeMaker
+silently dropping `-l:libxcb.so.1`; the flag now goes through `OTHERLDFLAGS`.
+Arch ships development files with its libxcb runtime, so that disposable CI
+container removes the bundled system headers, protocol XML and unversioned
+linker symlink before the strict absence check. Fedora disables weak package
+dependencies. Final CI results will be recorded after these changes run.
