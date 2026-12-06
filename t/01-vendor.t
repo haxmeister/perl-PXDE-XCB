@@ -11,7 +11,7 @@ for my $file (sort keys %sha) {
     open my $fh, '<:raw', "vendor/xcb/$file" or die $!;
     is(Digest::SHA->new(256)->addfile($fh)->hexdigest, $sha{$file}, "$file matches recorded upstream output");
 }
-for my $file (qw(vendor/README.md vendor/COPYING.libxcb vendor/COPYING.xcb-proto)) {
+for my $file (qw(vendor/README.md vendor/COPYING.libxcb vendor/COPYING.xcb-proto vendor/COPYING.xproto)) {
     ok(-s $file, "$file included");
 }
 done_testing;

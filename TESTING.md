@@ -112,3 +112,34 @@ absence of XCB development headers and the linker symlink, but does **not**
 claim Python/pkg-config absence. Strict tool-absence checks remain enabled in
 all seven other Linux image/architecture jobs. Arch removes inseparably
 packaged development files in its disposable container, as described above.
+
+## Verified CI matrix
+
+[CI run 47596604607](https://github.com/haxmeister/perl-PXDE-XCB/actions/runs/47596604607)
+passed all 14 jobs at `ad5ce44`. The functional suite at that checkpoint had
+121 assertions; the final provenance check adds one license-presence assertion.
+
+| Environment | libxcb runtime | Result |
+| --- | --- | --- |
+| Ubuntu 22.04 x86-64 | 1.14-3ubuntu3 | Archive, private install, Xvfb pass |
+| Ubuntu 24.04 x86-64 | 1.15-1ubuntu2 | Archive, private install, Xvfb pass |
+| Debian 12 x86-64 | 1.15-1 | Archive, private install, Xvfb pass |
+| Debian 13 x86-64 and ARM64 | 1.17.0 | Archive, private install, Xvfb pass |
+| Fedora 43 x86-64 | 1.17.0 | Archive, private install, Xvfb pass |
+| Arch Linux x86-64 | 1.17.0 | Archive, private install, Xvfb pass |
+| Alpine 3.22 x86-64 (musl) | 1.17.0 | Archive, private install, Xvfb pass |
+| Perl 5.20 and 5.40, each threaded and non-threaded | Ubuntu runtime | All four jobs pass |
+| Valgrind stress and forced decode exceptions | Ubuntu runtime | Pass, no suppressions |
+| ASan + UBSan functional and forced exception tests | Ubuntu runtime | Pass |
+
+Local configuration also correctly rejected an incompatible/masked runtime
+and printed installation guidance. The screen and asynchronous examples ran
+successfully against the local Xvfb. POD validation passed. The archive check
+rejects generated XS C/objects, build directories and Git metadata.
+
+Remaining coverage limits: no XFCE4/XFWM4 desktop session, no 32-bit Linux ABI,
+no big-endian CPU, no overnight soak, no runtime older than libxcb 1.14, and
+no live generic-extension payload test. Extensions retain raw data rather
+than claiming complete decoding. The inherited-connection fork allocation,
+blocking operations, 4 MiB property cap and per-connection sequence limit are
+documented API limitations, not test failures hidden by suppressions.

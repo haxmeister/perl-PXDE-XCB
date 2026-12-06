@@ -35,9 +35,9 @@ b101d53f1bed75e659e7469f0b7a3eb213bf1cf228f821580c7020b8e70be647  xcb/xcbext.h
 ```
 
 The libxcb and protocol licenses are preserved as `COPYING.libxcb` and
-`COPYING.xcb-proto`. The original header notices remain intact. The protocol
-license also covers the generated declarations; see `src/xproto.xml` in the
-protocol source for its notice. Both upstream licenses allow redistribution.
+`COPYING.xcb-proto`. The original header notices remain intact.
+`COPYING.xproto` preserves the complete copyright and license comment from
+`src/xproto.xml`, which covers the generated core protocol declarations. Both upstream licenses allow redistribution.
 
 Only public API functions and structures are used. There is no access to
 libxcb's private connection layout. Configuration compiles and links references

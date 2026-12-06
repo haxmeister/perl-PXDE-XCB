@@ -22,6 +22,7 @@ t/Server.pm
 t/event-fixture.c
 vendor/COPYING.libxcb
 vendor/COPYING.xcb-proto
+vendor/COPYING.xproto
 vendor/README.md
 vendor/xcb/xcb.h
 vendor/xcb/xcbext.h
