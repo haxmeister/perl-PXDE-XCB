@@ -1,0 +1,13 @@
+/blib/
+/Makefile
+/Makefile.old
+/MYMETA.*
+/META.*
+/XCB.c
+/XCB.o
+/XCB.bs
+/pm_to_blib
+/PXDE-XCB-*/
+/PXDE-XCB-*.tar.gz
+*.gcda
+*.gcno

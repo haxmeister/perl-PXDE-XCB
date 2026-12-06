@@ -1,0 +1,6 @@
+Revision history for PXDE-XCB
+
+0.001  Unreleased
+    Initial development distribution. Bundled public XCB headers and
+    direct linking to libxcb.so.1. Safe connection ownership, screen
+    information, explicit close, fork and interpreter-cloning guards.

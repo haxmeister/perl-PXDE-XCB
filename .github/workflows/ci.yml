@@ -1,0 +1,55 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  runtime-only:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {image: 'debian:bookworm-slim', family: debian, runner: ubuntu-24.04}
+          - {image: 'debian:trixie-slim', family: debian, runner: ubuntu-24.04}
+          - {image: 'ubuntu:22.04', family: debian, runner: ubuntu-24.04}
+          - {image: 'ubuntu:24.04', family: debian, runner: ubuntu-24.04}
+          - {image: 'registry.fedoraproject.org/fedora-minimal:43', family: fedora, runner: ubuntu-24.04}
+          - {image: 'archlinux:base', family: arch, runner: ubuntu-24.04}
+          - {image: 'alpine:3.22', family: alpine, runner: ubuntu-24.04}
+          - {image: 'debian:trixie-slim', family: debian, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build archive and install with runtime packages only
+        env:
+          IMAGE: ${{ matrix.image }}
+          FAMILY: ${{ matrix.family }}
+        run: docker run --rm -v "$PWD:/src" -w /src -e FAMILY "$IMAGE" sh maint/ci-container.sh
+  perl:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        perl: ['5.20', '5.40']
+        threads: ['true', 'false']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: ${{ matrix.perl }}
+          multi-thread: ${{ matrix.threads }}
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libxcb1
+      - name: Distribution and X11 tests
+        env:
+          PXDE_XCB_REQUIRE_XVFB: '1'
+        run: sh maint/test-dist.sh
+  memory:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y perl libperl-dev build-essential xvfb libxcb1 valgrind
+      - run: perl Makefile.PL && make
+      - name: Valgrind stress (no suppressions)
+        env:
+          PERL_DESTRUCT_LEVEL: 2
+          PXDE_XCB_REQUIRE_XVFB: '1'
+        run: valgrind --error-exitcode=99 --leak-check=full --show-leak-kinds=definite,indirect --errors-for-leak-kinds=definite,indirect perl -Mblib xt/stress.pl

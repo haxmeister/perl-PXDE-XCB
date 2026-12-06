@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+# These installs run only inside disposable CI containers, never on user hosts.
+case "$FAMILY" in
+  debian) apt-get update; apt-get install -y --no-install-recommends build-essential perl libxcb1 ca-certificates ;;
+  fedora) microdnf install -y gcc make perl-core perl-devel libxcb tar gzip findutils diffutils binutils ;;
+  arch) pacman -Syu --noconfirm --needed gcc make perl libxcb tar gzip findutils binutils ;;
+  alpine) apk add --no-cache build-base perl perl-dev libxcb tar gzip binutils ;;
+  *) exit 2 ;;
+esac
+sh maint/check-runtime-only.sh
+sh maint/test-dist.sh
+# Functional tools are added only after the runtime-only archive build passed.
+case "$FAMILY" in
+  debian) apt-get install -y --no-install-recommends xvfb ;;
+  fedora) microdnf install -y xorg-x11-server-Xvfb ;;
+  arch) pacman -S --noconfirm --needed xorg-server-xvfb ;;
+  alpine) apk add --no-cache xvfb ;;
+esac
+PXDE_XCB_REQUIRE_XVFB=1 sh maint/test-dist.sh
