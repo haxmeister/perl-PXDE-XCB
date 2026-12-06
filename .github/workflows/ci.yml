@@ -3,7 +3,7 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  runtime-only:
+  linux:
     strategy:
       fail-fast: false
       matrix:
@@ -19,7 +19,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build archive and install with runtime packages only
+      - name: Build archive with XCB runtime only, then run Xvfb tests
         env:
           IMAGE: ${{ matrix.image }}
           FAMILY: ${{ matrix.family }}
@@ -53,3 +53,28 @@ jobs:
           PERL_DESTRUCT_LEVEL: 2
           PXDE_XCB_REQUIRE_XVFB: '1'
         run: valgrind --error-exitcode=99 --leak-check=full --show-leak-kinds=definite,indirect --errors-for-leak-kinds=definite,indirect perl -Mblib xt/stress.pl
+      - name: Valgrind exception unwinding
+        env:
+          PERL_DESTRUCT_LEVEL: 2
+          PXDE_XCB_REQUIRE_XVFB: '1'
+        run: |
+          make realclean
+          perl Makefile.PL DEFINE=-DPXDE_XCB_TEST_FAULTS
+          make
+          valgrind --error-exitcode=99 --leak-check=full --show-leak-kinds=definite,indirect --errors-for-leak-kinds=definite,indirect perl -Mblib xt/teardown-exceptions.t
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y perl libperl-dev build-essential xvfb libxcb1
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer
+        env:
+          PXDE_XCB_REQUIRE_XVFB: '1'
+          ASAN_OPTIONS: detect_leaks=0:abort_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1
+        run: |
+          perl Makefile.PL DEFINE=-DPXDE_XCB_TEST_FAULTS OPTIMIZE='-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined' LDDLFLAGS='-shared -fsanitize=address,undefined'
+          make
+          export LD_PRELOAD="$(cc -print-file-name=libasan.so)"
+          prove -b t
+          perl -Mblib xt/teardown-exceptions.t

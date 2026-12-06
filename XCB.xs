@@ -125,7 +125,7 @@ static void px_limit(pTHX_ px_conn *p) {
     if (xcb_connection_has_error(p->conn)) croak("XCB connection has failed");
     /* Stay far below the ambiguous half-range of the public 32-bit cookies.
        All application request paths pass here. Reconnect for a fresh epoch. */
-    if (p->requests >= 0x3fffffffUL) croak("XCB request limit reached; reconnect before sequence rollover");
+    if (p->requests >= 0x1fffffffUL) croak("XCB request limit reached; reconnect before sequence rollover");
     p->requests++;
 }
 static void px_error(pTHX_ HV *h, xcb_generic_error_t *e) {
@@ -138,6 +138,10 @@ static void px_error(pTHX_ HV *h, xcb_generic_error_t *e) {
 }
 enum { PX_ATOM, PX_NAME, PX_PROPERTY, PX_TREE, PX_GEOMETRY, PX_ATTRIBUTES };
 static void px_decode(pTHX_ HV *h, int kind, void *reply) {
+#ifdef PXDE_XCB_TEST_FAULTS
+    /* Maintainer-only fault injection; absent from normal builds. */
+    if (getenv("PXDE_XCB_FAIL_DECODE")) croak("Injected reply decode exception");
+#endif
     switch (kind) {
     case PX_ATOM:
         px_put(aTHX_ h, "atom", ((xcb_intern_atom_reply_t *)reply)->atom);

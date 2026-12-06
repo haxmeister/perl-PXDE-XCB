@@ -358,7 +358,7 @@ state; request objects then reject use. Requests cannot cross forks or threads.
 Cookies are private implementation details. Treat request objects as opaque.
 The binding tracks each cookie and its decoder until consumption or discard.
 It uses XCB's public 32-bit cookie APIs and caps submissions to fewer than
-2^30 per connection to avoid ambiguous sequence rollover. Reconnect when
+2^29 per connection to avoid ambiguous sequence rollover. Reconnect when
 that limit is reached. Crossing the 16-bit wire sequence boundary is supported.
 
 =head1 EVENT-LOOP INTEGRATION

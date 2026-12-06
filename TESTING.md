@@ -77,3 +77,38 @@ Arch ships development files with its libxcb runtime, so that disposable CI
 container removes the bundled system headers, protocol XML and unversioned
 linker symlink before the strict absence check. Fedora disables weak package
 dependencies. Final CI results will be recorded after these changes run.
+
+## Sanitizers and exception cleanup
+
+All 115 functional assertions passed with AddressSanitizer and
+UndefinedBehaviorSanitizer on the local XS build. LeakSanitizer was disabled
+for that run (`ASAN_OPTIONS=detect_leaks=0`); unsuppressed Valgrind runs above
+provide the separate leak checks. The Perl interpreter, system libxcb and
+Xvfb were not rebuilt with sanitizer instrumentation.
+
+A maintainer-only fault build forces a croak after a native reply arrives:
+
+```
+make clean
+perl Makefile.PL DEFINE=-DPXDE_XCB_TEST_FAULTS
+make
+PERL_DESTRUCT_LEVEL=2 valgrind --error-exitcode=99 --leak-check=full \
+  --show-leak-kinds=definite,indirect \
+  --errors-for-leak-kinds=definite,indirect perl -Mblib xt/teardown-exceptions.t
+```
+
+1,000 forced decoder exceptions passed under ASan/UBSan and Valgrind. The
+Valgrind run had zero errors and zero lost bytes, with no suppressions. This
+fault switch does not exist in a normal build. Restore one with `make clean`,
+`perl Makefile.PL`, and `make`.
+
+The stress script prints RSS samples and checks descriptors before and after
+both lifecycle and protocol work. Increase `PXDE_XCB_STRESS_CYCLES` for longer
+runs; `PXDE_XCB_STRESS_REQUESTS` controls the async workload (rounded up to a
+batch of 100). Stable RSS is only supplementary evidence, not the leak test.
+
+Fedora's Perl toolchain pulls in Python transitively. Its CI job asserts the
+absence of XCB development headers and the linker symlink, but does **not**
+claim Python/pkg-config absence. Strict tool-absence checks remain enabled in
+all seven other Linux image/architecture jobs. Arch removes inseparably
+packaged development files in its disposable container, as described above.

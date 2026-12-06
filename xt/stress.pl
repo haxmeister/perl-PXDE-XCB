@@ -5,6 +5,12 @@ use Server;
 use PXDE::XCB;
 my $server = Server->start;
 my $count = $ENV{PXDE_XCB_STRESS_CYCLES} || 1000;
+sub rss {
+    open my $status, '<', '/proc/self/status' or return 'unavailable';
+    while (<$status>) { return $1 if /^VmRSS:\s+(.*)/ }
+    return 'unavailable';
+}
+print "Initial RSS: ", rss(), "\n";
 my @before = glob '/proc/self/fd/*';
 for (1 .. $count) {
     my $x = PXDE::XCB->new(display => $server->display);
@@ -12,6 +18,7 @@ for (1 .. $count) {
     if ($_ % 2) { $x->close; $x->close }
     eval { die "intentional exception\n" };
     eval { PXDE::XCB->new(display => "bad\0display") };
+    print "Connection cycle $_ RSS: ", rss(), "\n" if $_ % 1000 == 0;
 }
 my @after = glob '/proc/self/fd/*';
 die 'file descriptor leak' unless @before == @after;
@@ -46,3 +53,6 @@ my @abandoned = map { $x->request('query_tree', $root) } 1..100;
 $x->close;
 @abandoned = ();
 print "Completed $count property/event/error cycles and $requests async replies across 16-bit wrap.\n";
+my @final = glob '/proc/self/fd/*';
+die 'descriptor leak after protocol stress' unless @final == @before;
+print "Final RSS: ", rss(), "\n";

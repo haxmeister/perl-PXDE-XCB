@@ -6,6 +6,10 @@ make test
 archive=$(perl -Ilib -e 'open my $f,"<","lib/PXDE/XCB.pm" or die $!; local $/; my $s=<$f>; $s =~ /VERSION = '\''([^'\'']+)'\''/ or die; print "PXDE-XCB-$1.tar.gz"')
 rm -f "$archive"
 make dist
+# Reject build output and repository metadata in the real archive.
+tar -tzf "$archive" | perl -ne '
+    die "Unwanted archive entry: $_" if m{^[^/]+/(?:\.git(?:hub|ignore)?(?:/|$)|blib/|Makefile(?:\.old)?$|MYMETA\.|XCB\.(?:c|o|bs)$|pm_to_blib$)};
+'
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 tar -xzf "$archive" -C "$work"

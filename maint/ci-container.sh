@@ -14,7 +14,13 @@ if test "$FAMILY" = arch; then
     rm -rf /usr/include/xcb /usr/share/xcb
     rm -f /usr/lib/libxcb.so /usr/lib/pkgconfig/xcb*.pc
 fi
-sh maint/check-runtime-only.sh
+# Fedora's Perl toolchain brings Python transitively. It still has no XCB
+# development package; strict tool-absence proof comes from the other images.
+if test "$FAMILY" = fedora; then
+    sh maint/check-runtime-only.sh --xcb-only
+else
+    sh maint/check-runtime-only.sh
+fi
 sh maint/test-dist.sh
 # Functional tools are added only after the runtime-only archive build passed.
 case "$FAMILY" in

@@ -14,6 +14,7 @@ maint/check-runtime-only.sh
 maint/ci-container.sh
 maint/test-dist.sh
 t/00-load.t
+t/01-vendor.t
 t/10-connection.t
 t/20-protocol.t
 t/30-events.t
@@ -26,3 +27,4 @@ vendor/xcb/xcb.h
 vendor/xcb/xcbext.h
 vendor/xcb/xproto.h
 xt/stress.pl
+xt/teardown-exceptions.t
