@@ -10,7 +10,7 @@ It does not depend on Linux::Event or another Perl X11 binding.
 cpanm PXDE::XCB
 ```
 
-For this unreleased development branch:
+To install from a source checkout:
 
 ```
 perl Makefile.PL

@@ -2,7 +2,7 @@ use strict;
 use warnings;
 use Test::More;
 use PXDE::XCB;
-is($PXDE::XCB::VERSION, '0.001', 'version');
+is($PXDE::XCB::VERSION, '0.002', 'version');
 for my $case (
     [sub { PXDE::XCB->new(display => "bad\0display") }, qr/NUL/],
     [sub { PXDE::XCB->new(display => []) }, qr/string/],
