@@ -29,3 +29,4 @@ vendor/xcb/xcbext.h
 vendor/xcb/xproto.h
 xt/stress.pl
 xt/teardown-exceptions.t
+SECURITY.md
